@@ -1,0 +1,38 @@
+module "resource_group" {
+  source = "../../modules/azurerm_resource_group"
+  rgs    = var.rgs
+}
+
+module "network" {
+  # depends_on = [module.resource_group]
+  source   = "../../modules/azurerm_networking"
+  networks = var.networks
+}
+
+module "public_ip" {
+  source     = "../../modules/azurerm_public_ip"
+  public_ips = var.public_ips
+}
+
+module "key_vault" {
+  source     = "../../modules/azurerm_key_vault"
+  key_vaults = var.key_vaults
+}
+
+module "sql_server" {
+  source          = "../../modules/azurerm_sql_server"
+  sql_server = var.sql_server
+}
+
+module "sql_Db"{
+  depends_on  = [module.sql_server]
+  source      = "../../modules/azurerm_sql_database"
+  sql_db = var.sql_db
+}
+
+
+module "frontend-vm" {
+depends_on      = [module.network, module.public_ip, module.key_vault]  
+source          = "../../modules/azurerm_compute"
+vms             = var.vms
+}
